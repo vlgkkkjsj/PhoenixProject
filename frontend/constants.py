@@ -1,9 +1,7 @@
 
 APP_NAME = "PhoenixProject"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 APP_SUBTITLE = "DATA INTELLIGENCE WORKSPACE"
-
-# Identidade visual
 
 BACKGROUND = "#080808"
 SURFACE = "#141414"
@@ -17,7 +15,6 @@ TEXT_MUTED = "#737373"
 
 ACCENT = "#D4D4D4"
 
-# Gráficos
 
 CHART_BACKGROUND = SURFACE
 CHART_PRIMARY = "#D4D4D4"
@@ -34,14 +31,11 @@ CHART_PALETTE = [
     "#404040"
 ]
 
-# Indicadores semânticos
-
 SUCCESS = "#22C55E"
 WARNING = "#EAB308"
 ERROR = "#EF4444"
 CRITICAL = "#DC2626"
 
-# Navegação
 
 PAGES = [
     "Visão geral",
@@ -53,14 +47,12 @@ PAGES = [
     "Exportação"
 ]
 
-# Exportação
 
 EXCEL_MIME_TYPE = (
     "application/vnd.openxmlformats-"
     "officedocument.spreadsheetml.sheet"
 )
 
-# Traduções
 
 SEVERITY_LABELS = {
     "CRITICAL": "Crítico",

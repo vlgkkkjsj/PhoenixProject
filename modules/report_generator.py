@@ -106,6 +106,73 @@ class ReportGenerator:
             ("Avisos finais",
              self.results["final_validation"]["warnings"])
         ]
+    
+        conversion = self.results.get(
+            "conversion_report", {}
+        )
+
+        numeric_columns = conversion.get(
+            "numeric_columns", []
+        )
+
+        date_columns = conversion.get(
+            "date_columns", []
+        )
+
+        indicators.extend([
+            (
+                "Colunas submetidas à conversão",
+                len(numeric_columns) + len(date_columns)
+            ),
+            (
+                "Conversões numéricas",
+                len(numeric_columns)
+            ),
+            (
+                "Conversões de datas",
+                len(date_columns)
+            ),
+            (
+                "Valores não convertidos",
+                conversion.get(
+                    "total_invalid_values", 0
+                )
+            )
+        ])
+
+        conversion = self.results.get(
+            "conversion_report", {}
+        )
+
+        numeric_columns = conversion.get(
+            "numeric_columns", []
+        )
+
+        date_columns = conversion.get(
+            "date_columns", []
+        )
+
+        indicators.extend([
+            (
+                "Colunas submetidas à conversão",
+                len(numeric_columns) + len(date_columns)
+            ),
+            (
+                "Conversões numéricas",
+                len(numeric_columns)
+            ),
+            (
+                "Conversões de datas",
+                len(date_columns)
+            ),
+            (
+                "Valores não convertidos",
+                conversion.get(
+                    "total_invalid_values", 0
+                )
+            )
+        ])
+
         return pd.DataFrame(
             indicators,
             columns=["Indicador","Valor"]
@@ -137,12 +204,22 @@ class ReportGenerator:
                 self.results["original_validation"]
             ),
             (
+                "Pré-conversão",
+                self.results.get(
+                    "pre_conversion_validation"
+                )
+            ),
+            (
                 "Tratado",
                 self.results["final_validation"]
             )
         ]
 
         for stage, report in validation_reports:
+
+            if report is None:
+
+                continue
 
             for issue in report["issues"]:
 
@@ -169,45 +246,86 @@ class ReportGenerator:
             ]
         )
 
-    def _create_validation_table(self):
+
+    def _create_conversion_table(self):
+        conversion = self.results.get(
+            "conversion_report",{}
+        )
+        rows=[]
+        for conversion_type,columns in[
+            (
+                "Numérico",
+                conversion.get("numeric_coluns",[])
+            ),
+            (
+                "Data",
+                conversion.get("date_columns",[])
+            )    
+        ]:
+            for column in columns:
+                rows.append({
+                    "Coluna":column["column"],
+                    "Conversão":conversion_type,
+                    "Tipo original": column["original_type"],
+                    "Tipo final": column["converted_type"],
+                    "Valores válidos": column["valid_values"],
+                    "Valores inválidos": column["invalid_values"]
+                })
+        return pd.DataFrame(
+            rows,
+            columns=[
+                "Coluna",
+                "Conversão",
+                "Tipo original",
+                "Tipo final",
+                "Valores válidos",
+                "Valores inválidos"
+            ]
+        )
+
+
+    def _create_invalid_values_table(self):
+
+        conversion = self.results.get(
+            "conversion_report", {}
+        )
+
+        invalid_values = conversion.get(
+            "invalid_values", []
+        )
+
+        type_labels = {
+            "numeric": "Numérico",
+            "date": "Data"
+        }
 
         rows = []
 
-        validation_reports = [
-            (
-                "Original",
-                self.results["original_validation"]
-            ),
-            (
-                "Tratado",
-                self.results["final_validation"]
-            )
-        ]
+        for issue in invalid_values:
 
-        for stage, report in validation_reports:
+            expected_type = issue["expected_type"]
 
-            for issue in report["issues"]:
-
-                rows.append({
-                    "Etapa": stage,
-                    "Severidade": issue["severity"],
-                    "Categoria": issue["category"],
-                    "Coluna": issue["column"],
-                    "Descrição": issue["message"],
-                    "Linhas": self._serialize_value(
-                        issue["rows"]
-                    )
-                })
+            rows.append({
+                "Coluna": issue["column"],
+                "Índice do registro": issue["row_index"],
+                "Valor original": issue["original_value"],
+                "Tipo esperado": type_labels.get(
+                    expected_type,
+                    expected_type
+                ),
+                "Tratamento aplicado": (
+                    "Substituído por valor ausente"
+                )
+            })
 
         return pd.DataFrame(
             rows,
             columns=[
-                "Etapa",
-                "Severidade",
-                "Categoria",
                 "Coluna",
-                "Descrição",
-                "Linhas"
+                "Índice do registro",
+                "Valor original",
+                "Tipo esperado",
+                "Tratamento aplicado"
             ]
         )
 
@@ -393,10 +511,13 @@ class ReportGenerator:
 
         worksheet.add_chart(chart,"D8")
 
+
     def generate(self, output_file, overwrite=False):
+
         output_path = Path(output_file)
 
         if output_path.suffix.lower() != ".xlsx":
+
             raise ValueError(
                 "O relatório precisa ter extensão .xlsx."
             )
@@ -407,6 +528,7 @@ class ReportGenerator:
         )
 
         if output_path.exists() and not overwrite:
+
             raise FileExistsError(
                 f"O arquivo já existe: {output_path}"
             )
@@ -424,6 +546,12 @@ class ReportGenerator:
             "Limpeza":
                 self._create_cleaning_table(),
 
+            "Conversões":
+                self._create_conversion_table(),
+
+            "Valores Inválidos":
+                self._create_invalid_values_table(),
+
             "Perfil dos Dados":
                 self.results["final_profile"][
                     "columns_table"
@@ -433,6 +561,7 @@ class ReportGenerator:
                 self.results["final_profile"][
                     "numeric_table"
                 ],
+
             "Validação":
                 self._create_validation_table(),
 
@@ -444,7 +573,8 @@ class ReportGenerator:
             output_path,
             engine="openpyxl"
         ) as writer:
-            for sheet_name,dataframe in sheets.items():
+
+            for sheet_name, dataframe in sheets.items():
 
                 prepared = self._prepare_dataframe(
                     dataframe
@@ -452,18 +582,24 @@ class ReportGenerator:
 
                 prepared.to_excel(
                     writer,
-                    sheet_name = sheet_name,
+                    sheet_name=sheet_name,
                     index=False
                 )
 
                 worksheet = writer.sheets[sheet_name]
 
                 for row in worksheet.iter_rows():
+
                     for cell in row:
+
                         if cell.data_type == "f":
+
                             cell.data_type = "s"
 
-                self._format_worksheet(worksheet)
+                self._format_worksheet(
+                    worksheet
+                )
+
             self._format_validation(
                 writer.sheets["Validação"]
             )
@@ -471,4 +607,5 @@ class ReportGenerator:
             self._add_summary_chart(
                 writer.sheets["Resumo Executivo"]
             )
-        return str(output_path)  
+
+        return str(output_path)

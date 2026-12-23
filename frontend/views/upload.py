@@ -13,6 +13,9 @@ from modules.importer import (
     get_excel_sheets,
     EXCEL_EXTENSIONS
 )
+from frontend.components import (
+    prepare_dataframe_for_display
+)
 
 from modules.cleaner import DataCleaner
 from modules.data_pipeline import DataPipeline
@@ -312,11 +315,12 @@ def render_upload():
             )
 
             st.dataframe(
-                dataframe.head(10),
+                prepare_dataframe_for_display(
+                    dataframe.head(10)
+                ),
                 width="stretch",
                 hide_index=True
             )
-
             st.divider()
 
             cleaner = DataCleaner(

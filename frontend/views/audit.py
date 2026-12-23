@@ -427,6 +427,127 @@ def render_audit_summary(results):
         hide_index=True
     )
 
+def render_type_conversion(results):
+
+    st.subheader("Conversão de tipos")
+
+    st.caption(
+        "Rastreabilidade das conversões numéricas "
+        "e de daras reakuzadas durante o processamento."
+    )
+    conversion = results.get(
+        "conversion_report",[]
+    )
+    numeric_columns = conversion.get(
+        "numeric_columns", []
+    )
+    date_columns = conversion.get(
+        "date_columns", []
+    )
+    invalid_values = conversion.get(
+        "invalid_values", []
+    )
+    total_invalid = conversion.get(
+        "total_invalid_values",0
+    )
+    if not numeric_columns and not date_columns:
+        st.info(
+            "Nenhuma conversão de tipos foi realizada."
+        )
+    col1,col2,col3,col4 = st.columns(4)
+
+    col1.metric(
+        "Colunas convertidas",
+        len(numeric_columns)+len(date_columns)
+    )
+    col2.metric(
+        "Conversões numéricas",
+        len(numeric_columns)
+    )
+    col3.metric(
+        "Conversões de datas",
+        len(date_columns)
+    )
+    col4.metric(
+        "Valores inválidos",
+        total_invalid
+    )
+
+    conversion_rows = []
+
+    for conversion_type,columns in [
+        ("Numérico", numeric_columns),
+        ("Data", date_columns)
+    ]:
+        for column in columns:
+
+            conversion_rows.append({
+                "Coluna": column["column"],
+                "Conversão": conversion_type,
+                "Tipo original": column["original_type"],
+                "Tipo final": column["converted_type"],
+                "Valores válidos": column["valid_values"],
+                "Valores inválidos": column["invalid_values"]
+            })
+    conversion_table = pd.DataFrame(
+        conversion_rows
+    )
+
+    st.markdown("#### Resumo das conversões")
+
+    st.dataframe(
+        conversion_table,
+        width="stretch",
+        hide_index=True
+    )
+    st.markdown("#### Valores não convertidos")
+
+    if not invalid_values:
+        st.success(
+            "Todos os valores não ausentes "
+            "foram convertidos corretamente."
+        )
+
+        return
+
+    st.warning(
+        f"{total_invalid} valor(es) não puderam "
+        "ser convertidos e foram substituídos "
+        "por valores ausentes nos dados tratados."
+    )        
+    invalid_table = pd.DataFrame(
+        invalid_values
+    )
+
+    invalid_table = invalid_table.rename(
+        columns={
+            "column": "Coluna",
+            "row_index": "Índice do registro",
+            "original_value": "Valor original",
+            "expected_type": "Tipo esperado"
+        }
+    )
+
+    invalid_table["Tipo esperado"] = (
+        invalid_table["Tipo esperado"].replace({
+            "numeric": "Numérico",
+            "date": "Data"
+        })
+    )
+
+    st.dataframe(
+        invalid_table,
+        width="stretch",
+        hide_index=True
+    )
+
+    st.caption(
+        "Os valores originais permanecem preservados "
+        "no conjunto de dados original. "
+        "Os índices correspondem ao DataFrame "
+        "antes da conversão."
+    )
+
 
 def render_audit():
 
@@ -470,6 +591,10 @@ def render_audit():
 
     st.divider()
 
+    render_type_conversion(results)
+
+    st.divider()
+
     render_column_mapping(cleaning)
 
     st.divider()
@@ -479,4 +604,3 @@ def render_audit():
     st.divider()
 
     render_audit_summary(results)
-

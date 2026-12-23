@@ -6,7 +6,7 @@ from modules.data_profiler import DataProfiler
 from modules.data_validator import DataValidator
 from modules.data_auditor import DataAuditor
 from modules.exporter import export_excel
-
+from modules.data_type_converter import DataTypeConverter
 
 class DataPipeline:
 
@@ -105,6 +105,17 @@ class DataPipeline:
         )
         return cleaner.clean()
 
+    def _convert_data_types(self, dataframe):
+
+        converter = DataTypeConverter(
+            dataframe=dataframe,
+            numeric_columns=self.numeric_columns,
+            date_columns=self.date_columns
+        )
+
+        return converter.convert()
+
+
     def run(self):
 
         self.results = None
@@ -115,34 +126,45 @@ class DataPipeline:
             original_data
         )
 
-        cleaned_data,cleaning_report = self._clean_data(
+        cleaned_data, cleaning_report = self._clean_data(
             original_data
         )
 
         renamed_columns = cleaning_report.get(
-            "columns_renamed",{}
+            "columns_renamed", {}
         )
 
         reverse_mapping = {
-            new_name:old_name
-            for old_name,new_name
-            in renamed_columns.items()
+            new_name: old_name
+            for old_name, new_name in renamed_columns.items()
         }
 
         original_validation = self._validate_data(
             original_data,
             column_mapping=reverse_mapping
         )
-        final_profile = self._profile_data(
+
+        pre_conversion_validation = self._validate_data(
             cleaned_data
         )
+
+        converted_data, conversion_report = (
+            self._convert_data_types(
+                cleaned_data
+            )
+        )
+
+        final_profile = self._profile_data(
+            converted_data
+        )
+
         final_validation = self._validate_data(
-            cleaned_data
+            converted_data
         )
 
         auditor = DataAuditor(
             original_data=original_data,
-            cleaned_data=cleaned_data,
+            cleaned_data=converted_data,
             cleaning_report=cleaning_report,
             original_validation=original_validation,
             final_validation=final_validation
@@ -150,18 +172,27 @@ class DataPipeline:
 
         audit_report = auditor.audit()
 
+        audit_report["type_conversion"] = (
+            conversion_report
+        )
+
         self.results = {
-            "original_data":original_data,
-            "cleaned_data": cleaned_data,
+            "original_data": original_data,
+            "cleaned_data": converted_data,
+            "pre_conversion_data": cleaned_data,
             "original_profile": original_profile,
             "final_profile": final_profile,
-            "cleaning_report":cleaning_report,
-            "original_validation":original_validation,
-            "final_validation":final_validation,
+            "cleaning_report": cleaning_report,
+            "conversion_report": conversion_report,
+            "original_validation": original_validation,
+            "pre_conversion_validation": pre_conversion_validation,
+            "final_validation": final_validation,
             "audit_report": audit_report,
-            "audit_table":auditor.get_summary_dataframe()
+            "audit_table": auditor.get_summary_dataframe()
         }
+
         return self.results
+
 
     def export(self,output_file):
 

@@ -1,9 +1,26 @@
 
 import streamlit as st
+import pandas as pd
 
 from frontend.session_manager import (
     has_results
 )
+
+def prepare_dataframe_for_display(dataframe):
+
+    display_data = dataframe.copy(deep=True)
+
+    for column in display_data.columns:
+
+        if pd.api.types.is_object_dtype(
+            display_data[column]
+        ):
+
+            display_data[column] = (
+                display_data[column].astype("string")
+            )
+
+    return display_data
 
 
 def render_page_header(title, description):
@@ -76,20 +93,20 @@ def render_metrics(metrics):
                 delta=metric.get("delta"),
                 help=metric.get("help")
             )
-
-
 def render_dataframe(dataframe):
 
-    if dataframe.empty:
+    if dataframe is None or dataframe.empty:
 
-        st.info(
-            "Nenhum registro disponível."
-        )
+        st.info("Nenhum dado disponível.")
 
         return
 
+    display_data = prepare_dataframe_for_display(
+        dataframe
+    )
+
     st.dataframe(
-        dataframe,
+        display_data,
         width="stretch",
         hide_index=True
     )

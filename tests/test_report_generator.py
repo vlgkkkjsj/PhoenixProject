@@ -41,6 +41,8 @@ def test_report_sheets(report_generator, tmp_path):
             "Dados Originais",
             "Dados Tratados",
             "Limpeza",
+            "Conversões",
+            "Valores Inválidos",
             "Perfil dos Dados",
             "Estatísticas",
             "Validação",
@@ -53,7 +55,7 @@ def test_report_sheets(report_generator, tmp_path):
 
         assert workbook["Dados Tratados"].max_row == 5
 
-        assert workbook["Validação"].max_row == 5
+        assert workbook["Validação"].max_row == 6
 
         summary = workbook["Resumo Executivo"]
 
