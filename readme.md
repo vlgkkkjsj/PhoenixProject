@@ -3,10 +3,16 @@
 
 ### Data Intelligence Workspace
 
+![Version](https://img.shields.io/badge/version-1.0.1-blue)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-32%20passed-brightgreen)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![Status](https://img.shields.io/badge/status-active-success)
+
 PhoenixProject is a Python-based data processing
 and quality analysis platform designed to automate
-spreadsheet cleaning, validation, profiling,
-auditing, and reporting.
+spreadsheet cleaning, validation, type conversion,
+profiling, auditing, and reporting.
 
 ## Overview
 
@@ -14,6 +20,12 @@ PhoenixProject transforms raw spreadsheet data
 into structured, validated, and analysis-ready
 datasets through an automated processing pipeline
 and an interactive web interface.
+
+The platform provides traceability of data
+transformations, allowing users to identify
+invalid values, evaluate data quality, and
+generate comprehensive business reports.
+
 
 ## Features
 
@@ -40,7 +52,27 @@ and an interactive web interface.
 - Numeric field validation
 - Date field validation
 - Issue severity classification
+- Original data validation
+- Pre-conversion validation
+- Post-conversion validation
 - Before and after quality comparison
+
+### Data Type Conversion
+
+- Configurable numeric type conversion
+- Configurable date type conversion
+- Mixed date format support
+- Invalid numeric value detection
+- Invalid date detection
+- Non-finite numeric value handling
+- Original value preservation
+- Invalid value traceability
+- Conversion statistics
+- Conversion audit reports
+
+Invalid values are replaced with missing values
+in the processed dataset while their original
+content is preserved in the conversion report.
 
 ### Data Profiling
 
@@ -54,10 +86,15 @@ and an interactive web interface.
 ### Data Auditing
 
 - Processing metadata
+- Unique audit identifiers
 - Data retention analysis
 - Before and after comparisons
 - Column transformation tracking
 - Cleaning operation reports
+- Data type conversion tracking
+- Invalid value traceability
+- Original and converted data type comparison
+- Consolidated audit reports
 
 ### Export
 
@@ -67,6 +104,45 @@ and an interactive web interface.
 - Statistical analysis
 - Data quality reports
 - Audit documentation
+- Data type conversion reports
+- Invalid value reports
+- Excel formula injection mitigation
+
+The comprehensive Excel report contains ten
+dedicated worksheets:
+
+1. Executive Summary
+2. Original Data
+3. Processed Data
+4. Cleaning
+5. Type Conversions
+6. Invalid Values
+7. Data Profiling
+8. Statistics
+9. Validation
+10. Audit
+
+The worksheet names are presented in Portuguese
+within the generated reports.
+
+## Processing Pipeline
+
+```mermaid
+flowchart TD
+    A[Raw Spreadsheet] --> B[Data Import]
+    B --> C[Initial Profiling]
+    C --> D[Data Cleaning]
+    D --> E[Original Data Validation]
+    E --> F[Pre-conversion Validation]
+    F --> G[Data Type Conversion]
+    G --> H[Final Profiling]
+    H --> I[Final Validation]
+    I --> J[Data Auditing]
+    J --> K[Interactive Dashboard]
+    J --> L[Excel Export]
+    G --> M[Conversion Report]
+    M --> J
+```
 
 ## Application Interface
 
@@ -138,7 +214,35 @@ Open the application in your browser:
 
 ## Running Tests
 
-    python -m pytest -v
+Run the automated test suite:
+
+```bash
+python -m pytest -v
+```
+
+### Test Coverage Areas
+
+- Data importing
+- Data cleaning
+- Data validation
+- Data profiling
+- Data processing pipeline
+- Data type conversion
+- Excel report generation
+- Excel export security
+
+### Latest Test Results
+
+| Metric | Result |
+|---|---:|
+| Total tests | 32 |
+| Passed | 32 |
+| Failed | 0 |
+| Pass rate | 100% |
+| Execution time | 1.76s |
+
+Test results correspond to the local validation
+of version 1.0.1.
 
 ## Use Cases
 
@@ -159,22 +263,39 @@ the active application session.
 Users should review exported reports before
 sharing sensitive business information.
 
+
 ## Limitations
 
 PhoenixProject processes structured tabular data.
 
-Password-protected workbooks, complex spreadsheet
-layouts, and preservation of macros or original
-Excel formulas are outside the current scope.
+The following features are outside the current scope:
+
+- Password-protected workbooks
+- Complex spreadsheet layouts
+- Macro preservation
+- Original Excel formula preservation
+- Automatic correction of invalid business values
+- Automatic conversion of localized currency formats
+- Automatic interpretation of Excel serial dates
+- Database integration
+
+Data type conversions require user-defined
+column selections.
+
+Invalid values are reported and replaced with
+missing values rather than automatically corrected.
 
 ## Project Status
 
-Version 1.0.0
+**Current version: 1.0.1**
 
-Developed as a portfolio project focused on
-Python automation, data engineering, and
-business intelligence solutions.
+PhoenixProject is an actively maintained portfolio
+project focused on Python automation, data
+engineering, data quality, and business
+intelligence solutions.
 
+For a detailed history of changes, see the
+[CHANGELOG](CHANGELOG.md).
 
 ## Application Preview
 
@@ -241,14 +362,20 @@ business intelligence solutions.
 
 ### Audit
 
-![Audit](assets/screenshots/audit2.png)
+![Audit Overview](assets/screenshots/audit2.png)
 
 <details>
-<summary>More audit screenshots</summary>
+<summary>View detailed audit and conversion analysis</summary>
 
-![Audit](assets/screenshots/audit.png)
-![Audit](assets/screenshots/audit3.png)
-![Audit](assets/screenshots/audit4.png)
+![Audit Metadata](assets/screenshots/audit.png)
+
+![Audit Analysis](assets/screenshots/audit3.png)
+
+![Audit Details](assets/screenshots/audit4.png)
+
+![Type Conversion Analysis](assets/screenshots/audit5.png)
+
+![Invalid Value Traceability](assets/screenshots/audit6.png)
 
 </details>
 
